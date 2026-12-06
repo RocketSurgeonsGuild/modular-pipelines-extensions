@@ -7,6 +7,8 @@ namespace Rocket.Surgery.ModularPipelines.Extensions.Modules;
 [DependsOn<DownloadPackageIconModule>(Optional = true)]
 [DependsOn<RestoreSolutionModule>]
 [DependsOn<GitVersionModule>]
+// ShipPublicApisModule builds the solution itself to read the analyzers' reports; it must finish before this build starts.
+[DependsOn<ShipPublicApisModule>(Optional = true)]
 public partial class BuildSolution
 (
     ArtifactSettings artifactSettings,

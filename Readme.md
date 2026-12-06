@@ -70,10 +70,25 @@ so a consumer's own `.globalconfig` or `.editorconfig` can turn it back on.
 
 ### Dependency cleanup
 
-`RemoveUnusedDependenciesModule` removes `PackageVersion` entries that no project or `#:package` directive
-references, and `PackageReference` entries a `GlobalPackageReference` covers. It rewrites the repository's files on a local build, and a
-version that only pins a transitive package looks unused to it, so it is off unless `RemoveUnusedDependencies: true` is set. It never
-runs on CI, and the files keep their encoding, byte-order mark and XML declaration.
+`RemoveUnusedDependenciesModule` removes the `PackageVersion` entries nothing uses, and the `PackageReference` entries in a project file
+that only repeat a `GlobalPackageReference`. It runs on local builds, never on CI, and only writes when it finds something.
+
+It asks MSBuild what each project uses rather than reading the files: every project in the repository, each target framework of a
+multi-targeted one, and every file-based app is evaluated. So a package an SDK adds (Rocket.Surgery.Sdk, Joinery.Dovetail.Sdk, Chirograph)
+keeps its pin, as does one only a framework-conditioned item group references. The `project.assets.json` restore wrote adds what a target
+references, and where `CentralPackageTransitivePinningEnabled` is on, every package restore resolved, so a transitive pin stays.
+
+A version is also kept when an MSBuild file names the package in a `PackageReference`, a file-based app names it in `#:package`, C# source
+names it in a string (a test that scaffolds projects with the repository's versions), or `KeepPackageVersions` lists it.
+
+Only the files that pin packages for the repository's own evaluated projects are edited, so props a package ships to its consumers are left
+alone. When a project cannot be evaluated, the files that may pin its packages are left alone too, and the module says which. The files keep
+their encoding, byte-order mark and XML declaration.
+
+| Setting                    | What it does                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `RemoveUnusedDependencies` | `false` turns the module off; `report` logs what it would remove without writing. On otherwise. |
+| `KeepPackageVersions`      | Package ids (`*` and `?` wildcards) whose `PackageVersion` is always kept.                      |
 
 ### Building the pipeline yourself
 

@@ -1,11 +1,6 @@
 using System.Collections.Immutable;
-using System.Text;
 using System.Text.Json;
-using System.Xml.Linq;
-using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.SolutionPersistence.Serializer;
-using ModularPipelines.Exceptions;
-using ModularPipelines.Options;
 
 namespace Rocket.Surgery.ModularPipelines.Extensions.Modules;
 
@@ -36,7 +31,7 @@ public partial class SolutionProjectsModule(SharedSettings sharedSettings, Solut
 {
     private const int Attempts = 2;
     private const string InfoTarget = "_RocketSurgeryProjectInfo";
-    private const string CollectTarget = "Collect";
+    private const string InfoItem = "_RocketSurgeryProjectInfo";
 
     /// <summary>A project of the solution, as MSBuild evaluates it.</summary>
     /// <param name="ProjectPath">The path the solution lists it under.</param>
@@ -113,7 +108,7 @@ public partial class SolutionProjectsModule(SharedSettings sharedSettings, Solut
 
     /// <summary>Evaluates the projects, each with its target framework when one is given, in one MSBuild process.</summary>
     /// <returns>What each project said, by its full path; a project without the common targets (no SDK) is left out.</returns>
-    private async Task<Dictionary<string, ProjectInfo>> EvaluateAsync(
+    private static async Task<Dictionary<string, ProjectInfo>> EvaluateAsync(
         IModuleContext context,
         FilePath collector,
         FilePath infoTargets,
@@ -121,68 +116,8 @@ public partial class SolutionProjectsModule(SharedSettings sharedSettings, Solut
         CancellationToken cancellationToken
     )
     {
-        var list = projects.ToArray();
-        if (list.Length == 0) return [with(StringComparer.OrdinalIgnoreCase)];
-
-        var targets = Escape(infoTargets.Path);
-        var document = new XDocument(
-            new XElement(
-                "Project",
-                new XElement(
-                    "ItemGroup",
-                    list.Select(project => new XElement(
-                                    "_RocketSurgeryProject",
-                                    new XAttribute("Include", Escape(project.Path.Path)),
-                                    project.TargetFramework is { } framework ? new XAttribute("AdditionalProperties", $"TargetFramework={Escape(framework)}") : null
-                                )
-                    )
-                ),
-                new XElement(
-                    "Target",
-                    new XAttribute("Name", CollectTarget),
-                    new XAttribute("Returns", "@(_RocketSurgeryProjectInfo)"),
-                    new XElement(
-                        "MSBuild",
-                        new XAttribute("Projects", "@(_RocketSurgeryProject)"),
-                        new XAttribute("Targets", InfoTarget),
-                        new XAttribute("BuildInParallel", "true"),
-                        // A project that does not import the common targets (no SDK) has no info target, and is not a test project.
-                        new XAttribute("SkipNonexistentTargets", "true"),
-                        new XAttribute("Properties", $"CustomAfterMicrosoftCommonTargets={targets};CustomAfterMicrosoftCommonCrossTargetingTargets={targets}"),
-                        new XElement("Output", new XAttribute("TaskParameter", "TargetOutputs"), new XAttribute("ItemName", "_RocketSurgeryProjectInfo"))
-                    )
-                )
-            )
-        );
-        await File.WriteAllTextAsync(collector.Path, document.ToString(), cancellationToken);
-
-        // Evaluating alongside the build now and then fails on a locked file; one more attempt gets past it, and the output of a failure
-        // is logged, since the command itself runs silently.
-        for (var attempt = 1; ; attempt++)
-        {
-            try
-            {
-                var result = await context.Tools.DotNet.MsbuildAsync(
-                    new() { Arguments = [collector.Path, $"-getTargetResult:{CollectTarget}", "-maxCpuCount", "-nodeReuse:false", "-nologo"] },
-                    new() { Logging = CommandLoggingOptions.Silent },
-                    cancellationToken
-                );
-                return Parse(result.StandardOutput);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                var output = ex is CommandException { Result: { } failed }
-                    ? string.Join(Environment.NewLine, new[] { failed.StandardOutput, failed.StandardError }.Where(z => !string.IsNullOrWhiteSpace(z)))
-                    : ex.Message;
-                if (attempt >= Attempts)
-                {
-                    LogEvaluationFailed(context.Logger, list.Length, attempt, output);
-                    throw;
-                }
-
-                LogEvaluationRetrying(context.Logger, list.Length, output);
-            }
-        }
+        var output = await MSBuildEvaluation.CollectAsync(context, collector, infoTargets, InfoTarget, InfoItem, [.. projects], Attempts, cancellationToken);
+        return output is null ? [with(StringComparer.OrdinalIgnoreCase)] : Parse(output);
     }
 
     /// <summary>Reads the items <c>-getTargetResult</c> prints as JSON.</summary>
@@ -191,7 +126,7 @@ public partial class SolutionProjectsModule(SharedSettings sharedSettings, Solut
         using var document = JsonDocument.Parse(json);
         var results = new Dictionary<string, ProjectInfo>(StringComparer.OrdinalIgnoreCase);
         if (!document.RootElement.TryGetProperty("TargetResults", out var targetResults)
-         || !targetResults.TryGetProperty(CollectTarget, out var collect)
+         || !targetResults.TryGetProperty(MSBuildEvaluation.CollectTarget, out var collect)
          || !collect.TryGetProperty("Items", out var items))
         {
             return results;
@@ -220,30 +155,11 @@ public partial class SolutionProjectsModule(SharedSettings sharedSettings, Solut
         static string? Get(JsonElement item, string name) => item.TryGetProperty(name, out var value) ? value.GetString() : null;
     }
 
-    /// <summary>Escapes the characters MSBuild treats as special in an item or property value.</summary>
-    private static string Escape(string value)
-    {
-        var builder = new StringBuilder(value.Length);
-        foreach (var character in value)
-        {
-            if (character is '%' or '$' or '@' or '\'' or ';' or '?' or '*')
-            {
-                builder.Append('%').Append(( (int)character ).ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
-            }
-            else
-            {
-                builder.Append(character);
-            }
-        }
-
-        return builder.ToString();
-    }
-
     private const string InfoTargetsContent = $"""
         <Project>
-          <Target Name="{InfoTarget}" Returns="@(_RocketSurgeryProjectInfo)">
+          <Target Name="{InfoTarget}" Returns="@({InfoItem})">
             <ItemGroup>
-              <_RocketSurgeryProjectInfo Include="$(MSBuildProjectFullPath)"
+              <{InfoItem} Include="$(MSBuildProjectFullPath)"
                                          AssemblyName="$(AssemblyName)"
                                          IsTestProject="$(IsTestProject)"
                                          IsPackable="$(IsPackable)"
@@ -261,10 +177,4 @@ public partial class SolutionProjectsModule(SharedSettings sharedSettings, Solut
     /// <param name="Frameworks">Every framework it targets, separated by <c>;</c>.</param>
     /// <param name="IsPackable">Its <c>IsPackable</c> property.</param>
     internal record ProjectInfo(string? AssemblyName, string? IsTestProject, string? FirstTargetFramework, string Frameworks = "", string? IsPackable = null);
-
-    [LoggerMessage(LogLevel.Warning, "Evaluating {Count} projects failed, trying once more:\n{Output}")]
-    private static partial void LogEvaluationRetrying(ILogger logger, int count, string output);
-
-    [LoggerMessage(LogLevel.Error, "Evaluating {Count} projects failed after {Attempts} attempts:\n{Output}")]
-    private static partial void LogEvaluationFailed(ILogger logger, int count, int attempts, string output);
 }

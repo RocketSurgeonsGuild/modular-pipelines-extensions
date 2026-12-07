@@ -4,7 +4,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <GlobalPackageReference Include="Rocket.Surgery.AssemblyInfo" Version="2026.12.4" />
+    <GlobalPackageReference Include="Rocket.Surgery.AssemblyInfo" Version="2026.12.5" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="GitignoreParserNet" Version="0.2.0.15" />

@@ -1,17 +1,16 @@
 [tools]
-dotnet = [{ version = "11.0.100" }, { version = "10.0.15", runtime = "dotnet" }]
-"github:microsoft/apm" = { version = "v0.36.1", bin = "apm" }
-"github:eljulians/skillfile" = { version = "v1.9.3", bin = "skillfile" }
-hk = "2.13.0"
+dotnet = [{ version = "11.0.101" }, { version = "10.0.16", runtime = "dotnet" }]
+"github:microsoft/apm" = { version = "v0.39.4", bin = "apm" }
+"github:eljulians/skillfile" = { version = "v1.10.0", bin = "skillfile" }
+hk = "2.15.0"
 pkl = "0.33.1"
-node = "26.13.1"
+node = "26.14.0"
 actionlint = "1.7.12"
 biome = "2.5.2"
 
 "dotnet:gitversion.tool" = "6.6.0"
 "dotnet:Rocket.Surgery.ApiTracking.Tool" = "2026.12.7"
 "dotnet:dotnet-reportgenerator-globaltool" = "5.5.3"
-"dotnet:codecov.tool" = "1.13.0"
 "dotnet:jetbrains.resharper.globaltools" = "2025.3.3"
 "dotnet:jetbrains.dotcover.commandlinetools" = "2025.3.3"
 "dotnet:jetbrains.dottrace.globaltools" = "2025.3.3"
@@ -20,7 +19,7 @@ biome = "2.5.2"
 "dotnet:verify.tool" = "0.7.0"
 "dotnet:gitreleasemanager.tool" = "0.20.0"
 "dotnet:NuGet.Mcp.Server" = "1.4.3"
-tombi = "1.11.3"
+tombi = "1.11.4"
 oxfmt = "0.75.0"
 
 [tasks]

@@ -50,7 +50,7 @@ public class SharedSettings(IConfiguration configuration)
     /// </summary>
     /// <param name="configure">Adds the includes and excludes.</param>
     /// <param name="cancellationToken">Cancels reading <c>.gitignore</c>.</param>
-    /// <returns>A function that says whether a relative path matches.</returns>
+    /// <returns>A function that says whether a path, relative to <see cref="RootDirectory" /> or a full path under it, matches.</returns>
     public async ValueTask<Func<string, bool>> GetMatcher(Func<Matcher, Matcher> configure, CancellationToken cancellationToken = default)
     {
         var gitIgnoreFile = RootDirectory.GetFile(".gitignore");
@@ -74,7 +74,17 @@ public class SharedSettings(IConfiguration configuration)
             .AddExclude("**/.vscode/**");
 
         matcher = configure(matcher);
+        var root = RootDirectory.Path;
 
-        return path => parser.Accepts(path) && matcher.Match(path).HasMatches;
+        return path =>
+        {
+            // Matched relative to the root: an anchored .gitignore pattern (/artifacts/) never matches a full path, and an excluded folder
+            // above the root (a checkout under .claude/worktrees) would leave out every file.
+            var relative = ( Path.IsPathFullyQualified(path) ? Path.GetRelativePath(root, path) : path ).Replace('\\', '/');
+            return !relative.StartsWith("../", StringComparison.Ordinal)
+             && !Path.IsPathFullyQualified(relative)
+             && parser.Accepts(relative)
+             && matcher.Match(relative).HasMatches;
+        };
     }
 }

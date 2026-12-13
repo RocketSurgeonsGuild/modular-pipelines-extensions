@@ -18,9 +18,9 @@
     <PackageVersion Include="Microsoft.VisualStudio.SolutionPersistence" Version="1.0.52" />
     <PackageVersion Include="MSBuild.StructuredLogger" Version="2.3.269" />
     <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
-    <PackageVersion Include="ModularPipelines" Version="4.0.0" />
-    <PackageVersion Include="ModularPipelines.DotNet" Version="4.0.0" />
-    <PackageVersion Include="ModularPipelines.Git" Version="4.0.0" />
+    <PackageVersion Include="ModularPipelines" Version="4.1.0" />
+    <PackageVersion Include="ModularPipelines.DotNet" Version="4.1.0" />
+    <PackageVersion Include="ModularPipelines.Git" Version="4.1.0" />
     <PackageVersion Include="ModelingEvolution.JsonParsableConverter" Version="1.0.1" />
     <PackageVersion Include="Joinery.Dovetail.Configuration.Json" Version="0.8.0" />
     <PackageVersion Include="Joinery.Dovetail.Configuration.Yaml" Version="0.8.0" />

@@ -20,9 +20,9 @@
     <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
     <!-- Joinery.Dovetail.Sdk gives a file-based build host Microsoft.Extensions.Hosting 11.0.0 unless it is pinned here; ModularPipelines 4.1.0 needs 11.0.1. -->
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-    <PackageVersion Include="ModularPipelines" Version="4.1.0" />
-    <PackageVersion Include="ModularPipelines.DotNet" Version="4.1.0" />
-    <PackageVersion Include="ModularPipelines.Git" Version="4.1.0" />
+    <PackageVersion Include="ModularPipelines" Version="4.2.0" />
+    <PackageVersion Include="ModularPipelines.DotNet" Version="4.2.0" />
+    <PackageVersion Include="ModularPipelines.Git" Version="4.2.0" />
     <PackageVersion Include="ModelingEvolution.JsonParsableConverter" Version="1.0.1" />
     <PackageVersion Include="Joinery.Dovetail.Configuration.Json" Version="0.9.0" />
     <PackageVersion Include="Joinery.Dovetail.Configuration.Yaml" Version="0.9.0" />

@@ -28,7 +28,7 @@
     <PackageVersion Include="Joinery.Dovetail.Configuration.Yaml" Version="0.9.2" />
     <PackageVersion Include="Joinery.Dovetail.ModularPipelines" Version="0.9.2" />
     <PackageVersion Include="Specular" Version="0.5.1" />
-    <PackageVersion Include="TUnit" Version="1.95.8" />
+    <PackageVersion Include="TUnit" Version="1.95.9" />
   </ItemGroup>
   <Import Project="$(MSBuildThisFileDirectory)/Directory.Packages.support.props" Condition="Exists('$(MSBuildThisFileDirectory)/Directory.Packages.support.props')" />
 </Project>

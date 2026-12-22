@@ -24,9 +24,9 @@
     <PackageVersion Include="ModularPipelines.DotNet" Version="4.2.1" />
     <PackageVersion Include="ModularPipelines.Git" Version="4.2.1" />
     <PackageVersion Include="ModelingEvolution.JsonParsableConverter" Version="1.0.1" />
-    <PackageVersion Include="Joinery.Dovetail.Configuration.Json" Version="0.9.2" />
-    <PackageVersion Include="Joinery.Dovetail.Configuration.Yaml" Version="0.9.2" />
-    <PackageVersion Include="Joinery.Dovetail.ModularPipelines" Version="0.9.2" />
+    <PackageVersion Include="Joinery.Dovetail.Configuration.Json" Version="0.10.0" />
+    <PackageVersion Include="Joinery.Dovetail.Configuration.Yaml" Version="0.10.0" />
+    <PackageVersion Include="Joinery.Dovetail.ModularPipelines" Version="0.10.0" />
     <PackageVersion Include="Specular" Version="0.5.1" />
     <PackageVersion Include="TUnit" Version="1.95.10" />
   </ItemGroup>

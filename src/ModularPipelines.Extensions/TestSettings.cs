@@ -20,9 +20,11 @@ public class TestSettings(SharedSettings sharedSettings, ArtifactSettings artifa
     public FolderPath CoverageDirectory => field ??= ( sharedSettings.GetConfigurationFolder(nameof(CoverageDirectory)) ?? artifactSettings.LogsDirectory / "coverage" ).EnsureExists();
     /// <summary>
     ///     The coverage settings passed to <c>dotnet test</c>: the configured file, or the library's default, which
-    ///     <see cref="TestSolutionModule" /> writes into <see cref="TestArtifactsDirectory" /> on every run.
+    ///     <see cref="TestSolutionModule" /> writes into the temp folder on every run. Read from <c>RunSettings</c>.
     /// </summary>
     public FilePath RunSettings => field ??= sharedSettings.GetConfigurationFile(nameof(RunSettings)) ?? sharedSettings.TempDirectory.GetFile("coverage.runsettings");
+
+    internal bool UsesDefaultRunSettings => sharedSettings.GetConfigurationFile(nameof(RunSettings)) is null;
 
     /// <summary>
     ///     Glob patterns, relative to the root directory, of the test projects in the solution that <see cref="TestSolutionModule" /> leaves

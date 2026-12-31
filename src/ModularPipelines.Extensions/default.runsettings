@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
   <DataCollectionRunSettings>
     <DataCollectors>
@@ -9,7 +9,12 @@
             <EnableStaticManagedInstrumentation>True</EnableStaticManagedInstrumentation>
             <EnableDynamicManagedInstrumentation>True</EnableDynamicManagedInstrumentation>
             <Attributes />
-            <Functions />
+            <!-- JetBrains.Annotations is a source package: its attributes are compiled into each assembly that uses it, and nothing runs them. -->
+            <Functions>
+              <Exclude>
+                <Function>^JetBrains\.Annotations\..*</Function>
+              </Exclude>
+            </Functions>
             <Sources />
             <ModulePaths/>
           </CodeCoverage>

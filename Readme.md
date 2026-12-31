@@ -175,6 +175,11 @@ ExcludeTests: # globs relative to the root: built and packed, but left out of th
 solution filter without them). A pattern that matches no project is logged as a warning. From the environment, it is
 `ExcludeTests__0=test/Slow.Tests/**`.
 
+Coverage is collected with the library's own
+[runsettings](src/ModularPipelines.Extensions/default.runsettings), which leave out `JetBrains.Annotations`: a source package, so its
+attributes are compiled into each assembly. A repository inherits them by not setting `RunSettings`. `RunSettings: test/coverage.runsettings`
+replaces the whole file, since runsettings can't extend one another.
+
 A multi-targeted test project runs one sub module per target framework (`dotnet test --framework`), named `<assembly> [<framework>]`,
 each with its own history, slot and results folder (`artifacts/logs/tests/<assembly>/<framework>`), so the long framework starts first
 and `TestParallelism` counts test hosts rather than projects. The rest of the settings spread or trim the run:

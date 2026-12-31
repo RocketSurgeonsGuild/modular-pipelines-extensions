@@ -40,7 +40,7 @@ public partial class TestSolutionModule
         // The default is written again on every run: a copy an older version left in the temp folder would hide what changed in it.
         if (testSettings.UsesDefaultRunSettings || !testSettings.RunSettings.Exists)
         {
-            await using var tempFile = System.IO.File.Create(testSettings.RunSettings.Path);
+            await using var tempFile = File.Create(testSettings.RunSettings.Path);
             await typeof(TestSolutionModule)
                  .Assembly
                  // ReSharper disable once NullableWarningSuppressionIsUsed
